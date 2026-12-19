@@ -5,11 +5,14 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-  workflow_dispatch: # Позволяет запускать сборку вручную
+  workflow_dispatch:
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: sonora   # <-- укажите имя вашей вложенной папки
 
     steps:
     - name: Checkout repository
@@ -21,7 +24,8 @@ jobs:
     - name: Cache Rust dependencies
       uses: Swatinem/rust-cache@v2
       with:
-        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        workspaces: sonora -> target   # <-- важно для кэша
+        key: ${{ runner.os }}-cargo-${{ hashFiles('sonora/Cargo.lock') }}
 
     - name: Build release binary
       run: cargo build --release --verbose
@@ -30,4 +34,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: sonora-windows-exe
-        path: target/release/sonora.exe
+        path: sonora/target/release/sonora.exe   # <-- путь к exe тоже меняется
